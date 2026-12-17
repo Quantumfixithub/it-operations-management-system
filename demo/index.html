@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITOMS — IT Operations Management System · Live demo</title><meta name="theme-color" content="#0f1f3d">
+<meta name="description" content="Helpdesk, asset inventory, equipment loans, knowledge base and uptime monitoring in one offline-capable PHP/MySQL application. Try the interactive demo.">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/demo.css">
+</head>
+<body>
+<div class="demobar" style="position:static">DEMO ENVIRONMENT — Sample data only. Changes are stored locally and do not affect the production application.</div>
+<header class="hero">
+  <nav><a class="brand" href="index.html"><span class="mark">I</span><span><b>ITOMS</b><small>IT Operations Management System</small></span></a><div class="cta" style="margin:0"><a class="btn" href="#modules">Modules</a><a class="btn" href="#accounts">Demo accounts</a><a class="btn primary" href="dashboard.html">Open the demo</a></div></nav>
+  <div class="wrap">
+    <div><span class="eyebrow">PHP · MySQL · Offline-first PWA</span><h1>Run IT from one place: tickets, equipment, knowledge and uptime.</h1>
+      <p>ITOMS is a self-hosted platform for small and mid-sized IT teams. This page is a fully interactive, browser-only demo of its five modules, with sample data you can change freely.</p>
+      <div class="cta"><a class="btn primary" href="dashboard.html">Try the interactive demo</a><a class="btn" href="#modules">See what’s inside</a></div>
+      <p style="font-size:.9rem;margin-top:18px">No install, no sign-up. Everything you do stays in your browser.</p></div>
+    <div class="mock" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="body"><div class="sb"><i></i><i></i><i></i><i></i><i></i></div><div class="mn"><div class="k"><div>Open tickets<b>7</b></div><div style="border-left-color:#d64545">Critical<b>2</b></div><div style="border-left-color:#1b8a5a">Services up<b>3/4</b></div></div>
+      <svg viewBox="0 0 320 90" style="width:100%"><polyline fill="none" stroke="#2358d6" stroke-width="3" points="0,70 40,60 80,66 120,40 160,48 200,25 240,34 280,18 320,28"/><polygon fill="#2358d6" opacity=".1" points="0,90 0,70 40,60 80,66 120,40 160,48 200,25 240,34 280,18 320,28 320,90"/></svg>
+      <div style="display:grid;gap:6px"><div style="height:10px;border-radius:5px;background:var(--neutral-soft)"></div><div style="height:10px;width:80%;border-radius:5px;background:var(--neutral-soft)"></div><div style="height:10px;width:60%;border-radius:5px;background:var(--neutral-soft)"></div></div></div></div></div>
+  </div>
+</header>
+
+<section class="section" id="modules"><h2>Five modules, one system</h2><p class="lead">Each module works on its own and connects to the others: a ticket can point at an asset, a service and a fix in the knowledge base.</p>
+<div class="modules">
+<div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8a2 2 0 0 0 0 8v3h18v-3a2 2 0 0 1 0-8V5H3zM9 5v14"/></svg><h3>IT Helpdesk</h3><p class="muted">Submit, assign and resolve tickets with priorities, SLAs, internal notes, attachments, history and satisfaction ratings.</p></div>
+<div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></svg><h3>Asset inventory</h3><p class="muted">Track hardware from purchase to disposal: tags, QR labels, warranties, assignments, maintenance and full history.</p></div>
+<div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg><h3>Equipment loans</h3><p class="muted">Request, approve, check out and return equipment with condition checks, overdue alerts and printable receipts.</p></div>
+<div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h12"/></svg><h3>Knowledge base</h3><p class="muted">Structured troubleshooting articles with drafts, review, publishing, versions, tags and safe Markdown.</p></div>
+<div class="card"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><h3>Uptime monitoring</h3><p class="muted">Status dashboard, incidents and uptime percentages computed from real check records (manual or external).</p></div>
+</div></section>
+
+<section class="section" style="padding-top:0"><h2>Built for real organisations</h2>
+<div class="feat">
+<div class="card"><h3>Role-based access</h3><p class="muted">Six roles with granular permissions, checked on the server for every request.</p></div>
+<div class="card"><h3>Offline-capable</h3><p class="muted">Installable PWA. Draft tickets and notes offline; they sync safely when you reconnect, with conflict detection.</p></div>
+<div class="card"><h3>Security first</h3><p class="muted">CSRF protection, prepared statements, safe uploads, SSRF-guarded monitoring, audit log and rate-limited sign-in.</p></div>
+<div class="card"><h3>Runs on free hosting</h3><p class="muted">Plain PHP and MySQL. No Node.js, no cron, no SSH required. Deployable to InfinityFree.</p></div>
+<div class="card"><h3>Dashboards and reports</h3><p class="muted">Live KPIs and charts, 12+ reports, CSV export and printable views.</p></div>
+<div class="card"><h3>Backups</h3><p class="muted">Resumable database and file backups with verification and documented restore.</p></div>
+</div></section>
+
+<section class="section" id="accounts" style="padding-top:0"><h2>Demo accounts</h2><p class="lead">Every account uses the password <code>Demo@2026</code>. These are mock, browser-only logins for the demo; the real application uses server-side authentication and has no default passwords.</p>
+<div class="card tablewrap acc" style="margin-top:16px"><table><thead><tr><th>Role</th><th>Email</th><th>Try this</th></tr></thead><tbody>
+<tr><td>Super Admin</td><td><code>demo-admin@itoms.local</code></td><td>Everything, including users and the audit log</td></tr>
+<tr><td>IT Manager</td><td><code>demo-manager@itoms.local</code></td><td>Assign tickets, approve loans, publish articles</td></tr>
+<tr><td>IT Technician</td><td><code>demo-technician@itoms.local</code></td><td>Work tickets, check out and return equipment</td></tr>
+<tr><td>Employee</td><td><code>demo-employee@itoms.local</code></td><td>Raise a ticket, request a laptop</td></tr>
+<tr><td>Knowledge Editor</td><td><code>demo-editor@itoms.local</code></td><td>Write and publish articles</td></tr>
+<tr><td>Auditor</td><td><code>demo-auditor@itoms.local</code></td><td>Read-only reports and audit log</td></tr></tbody></table></div>
+<p style="margin-top:18px"><a class="btn primary" href="dashboard.html">Open the demo</a></p></section>
+
+<section class="section" style="padding-top:0"><h2>Technology</h2><p class="lead">The real application: PHP 8, MySQL/MariaDB (PDO), vanilla JavaScript, HTML and CSS, PHPMailer over SMTP, a service worker with IndexedDB for offline use. This demo: static HTML, CSS and vanilla JavaScript with localStorage, so it runs on GitHub Pages with no backend.</p>
+<p class="muted">Source code and documentation: <a href="https://github.com/YOUR-USERNAME/it-operations-management-system">github.com/YOUR-USERNAME/it-operations-management-system</a> <small>(replace with your repository URL)</small></p></section>
+<footer class="footer">ITOMS demo · sample data only · not connected to any production system</footer>
+</body></html>

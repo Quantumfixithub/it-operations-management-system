@@ -1,0 +1,6 @@
+/* Demo service worker: caches the whole demo so it keeps working offline. Relative paths only (works under /repo-name/). */
+const V = 'itoms-demo-v1';
+const FILES = ['./', 'index.html', 'dashboard.html', 'manifest.json', 'assets/css/app.css', 'assets/css/demo.css', 'assets/js/data.js', 'assets/js/core.js', 'assets/js/charts.js', 'assets/js/qrcode.js', 'assets/js/v-tickets.js', 'assets/js/v-assets.js', 'assets/js/v-more.js', 'assets/js/main.js', 'assets/icons/favicon.svg', 'assets/icons/icon-192.png', 'assets/icons/icon-512.png', 'assets/icons/apple-touch-icon.png'];
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => null)))).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { if (e.request.method !== 'GET') return; e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(r => { if (r.ok && new URL(e.request.url).origin === location.origin) { const c = r.clone(); caches.open(V).then(x => x.put(e.request, c)); } return r; }).catch(() => caches.match('dashboard.html')))); });
