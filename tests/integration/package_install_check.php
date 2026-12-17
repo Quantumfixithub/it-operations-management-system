@@ -1,0 +1,26 @@
+<?php
+// Installer end-to-end check against a UNPACKED infinityfree package served on 127.0.0.1:8100 (php -S) with an EMPTY database.
+// See docs/TESTING.md. Edit DB name/credentials below for your environment.
+$base='http://127.0.0.1:8100'; $jar=tempnam('/tmp','j'); $csrf=null; $out=[];
+function req($m,$u,$d=null){global $jar,$base,$csrf; $ch=curl_init($base.$u); curl_setopt_array($ch,[CURLOPT_RETURNTRANSFER=>1,CURLOPT_HEADER=>1,CURLOPT_COOKIEJAR=>$jar,CURLOPT_COOKIEFILE=>$jar,CURLOPT_CUSTOMREQUEST=>$m]); if($m=='POST'){ if($csrf)$d['_csrf']=$csrf; curl_setopt($ch,CURLOPT_POSTFIELDS,http_build_query($d)); } $r=curl_exec($ch); $hs=curl_getinfo($ch,CURLINFO_HEADER_SIZE); $code=curl_getinfo($ch,CURLINFO_RESPONSE_CODE); $h=substr($r,0,$hs); $b=substr($r,$hs); if(preg_match('/name="_csrf" value="([0-9a-f]{64})"/',$b,$mm)||preg_match('/name="csrf" content="([0-9a-f]{64})"/',$b,$mm))$csrf=$mm[1]; preg_match('/^Location:\s*(\S+)/mi',$h,$l); return [$code,$b,$l[1]??null];}
+function step($n,$ok,$d=''){echo ($ok?'PASS ':'FAIL ')."$n".($ok?'':" -- $d")."\n";}
+[$c,$b,$l]=req('GET','/'); step('Fresh site redirects to the installer', $c==302 && str_contains((string)$l,'/install/'), "$c $l");
+[$c,$b]=req('GET','/install/?step=welcome'); step('Wizard welcome renders', $c==200 && str_contains($b,'Welcome to ITOMS'));
+[$c,$b]=req('GET','/install/?step=requirements'); step('Requirements step passes on this server', $c==200 && !str_contains($b,'b-bad'), substr(strip_tags($b),0,200));
+req('GET','/install/?step=database'); [$c,$b,$l]=req('POST','/install/?step=database',['host'=>'127.0.0.1','port'=>'3306','name'=>'if0_test_itoms','user'=>'itoms','pass'=>'WRONG']); step('Wrong DB password is reported, not crashed', $c==200 && str_contains($b,'Connection failed'));
+[$c,$b,$l]=req('POST','/install/?step=database',['host'=>'127.0.0.1','port'=>'3306','name'=>'if0_test_itoms','user'=>'itoms','pass'=>'itoms_test_pw']); step('DB connection accepted', $c==302 && str_contains((string)$l,'step=install'), "$c $l");
+req('GET','/install/?step=install'); [$c,$b,$l]=req('POST','/install/?step=install',[]); step('Database installed', $c==302 && str_contains((string)$l,'step=admin'), substr(strip_tags($b),0,300));
+req('GET','/install/?step=admin'); [$c,$b]=req('POST','/install/?step=admin',['org'=>'Acme IT','app_url'=>'http://127.0.0.1:8100','full_name'=>'Real Admin','email'=>'boss@acme.test','password'=>'weak','password2'=>'weak']); step('Weak admin password refused', $c==200 && str_contains($b,'at least 10'));
+[$c,$b,$l]=req('POST','/install/?step=admin',['org'=>'Acme IT','app_url'=>'http://127.0.0.1:8100','full_name'=>'Real Admin','email'=>'boss@acme.test','password'=>'My-Own-Passw0rd!','password2'=>'My-Own-Passw0rd!']); step('Administrator created with the chosen password', $c==302 && str_contains((string)$l,'step=finish'), substr(strip_tags($b),0,300));
+req('GET','/install/?step=finish'); [$c,$b]=req('POST','/install/?step=finish',[]); step('Verification passes and installer locks', str_contains($b,'Installation complete'), substr(strip_tags($b),0,300));
+[$c,$b]=req('GET','/install/index.php'); step('Installer is disabled after locking (403)', $c==403 && str_contains($b,'already installed'));
+req('GET','/login'); [$c,$b,$l]=req('POST','/login',['email'=>'boss@acme.test','password'=>'My-Own-Passw0rd!']); step('Admin can sign in with their own password', $c==302 && !str_contains((string)$l,'login'), "$c $l");
+[$c,$b]=req('GET','/'); step('Dashboard loads on the fresh install', $c==200 && str_contains($b,'Hello, Real'));
+[$c,$b]=req('GET','/tickets'); step('Fresh install has no demo tickets', $c==200 && str_contains($b,'No tickets match'));
+foreach(['/users','/roles','/admin/backups','/admin/settings','/reports','/audit','/assets','/loans','/knowledge','/monitoring','/admin/sync'] as $p){[$c,$b]=req('GET',$p); step("Admin can open $p", $c==200,"$c");}
+req('GET','/admin/backups'); [$c,$b,$l]=req('POST','/admin/backups',['files'=>'1']); preg_match('/run=(\w{12})/',(string)$l,$m); $job=$m[1]??''; $done=false; for($i=0;$i<50;$i++){[$c,$b]=req('GET','/admin/backups?job='.$job); $j=json_decode($b,true); if(!empty($j['done'])){$done=true;break;} if(!$j||isset($j['error']))break;} step('Backup works on the packaged layout', $done, $b);
+[$c,$b]=req('GET','/service-worker.js'); step('Service worker served', $c==200 && str_contains($b,'itoms-v'));
+[$c,$b]=req('GET','/manifest.json'); step('Manifest served', $c==200 && json_decode($b,true)['short_name']==='ITOMS');
+$pdo=new PDO('mysql:host=127.0.0.1;dbname=if0_test_itoms','itoms','itoms_test_pw'); step('No demo accounts in the production database', (int)$pdo->query("SELECT COUNT(*) FROM users WHERE email LIKE '%@itoms.local'")->fetchColumn()===0 && (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn()===1);
+step('config/local.php generated with APP_ENV=production, no debug', str_contains(file_get_contents('/tmp/ifpkg/itoms-infinityfree/htdocs/itoms_private/config/local.php'),"'APP_ENV' => 'production'") && str_contains(file_get_contents('/tmp/ifpkg/itoms-infinityfree/htdocs/itoms_private/config/local.php'),"'APP_DEBUG' => false"));
+step('Lock file created in itoms_private/storage', is_file('/tmp/ifpkg/itoms-infinityfree/htdocs/itoms_private/storage/installed.lock'));
